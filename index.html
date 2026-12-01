@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Registration System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>School Registration System</h1>
+        <p>Graduate Student Registration</p>
+    </header>
+
+    <nav>
+        <button onclick="showSection('students')">Students</button>
+        <button onclick="showSection('courses')">Courses</button>
+        <button onclick="showSection('classes')">Classes</button>
+        <button onclick="showSection('enrollment')">Enrollment</button>
+        <button onclick="showSection('logs')">Logs</button>
+    </nav>
+
+    <main>
+
+        <section id="students">
+            <h2>Student Management</h2>
+            <button onclick="viewTable('students')">View Students</button>
+            <button>Add Student</button>
+            <button>Delete Student</button>
+        </section>
+
+        <section id="courses">
+            <h2>Course Management</h2>
+            <button onclick="viewTable('courses')">View Courses</button>
+            <button>Add Course</button>
+            <button>Delete Course</button>
+            <button onclick="viewTable('prerequisites')">View Prerequisites</button>
+            <button onclick="viewTable('course_credit')">View Course Credits</button>
+        </section>
+
+        <section id="classes">
+            <h2>Class Management</h2>
+            <button onclick="viewTable('classes')">View Classes</button>
+            <button>Add Class</button>
+            <button>Delete Class</button>
+            <button>View Students in Class</button>
+        </section>
+
+        <section id="enrollment">
+            <h2>Enrollment Management</h2>
+            <button onclick="viewTable('enrollments')">View Enrollments</button>
+            <button>Enroll Student</button>
+            <button>Drop Student</button>
+            <button onclick="viewTable('score_grade')">View Score Grades</button>
+        </section>
+
+        <section id="logs">
+            <h2>System Logs</h2>
+            <button onclick="viewTable('logs')">View Logs</button>
+        </section>
+
+        <div id="results"></div>
+
+    </main>
+
+    <footer>
+        <p>INFO 532 / DATA 504 - Project 2</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
