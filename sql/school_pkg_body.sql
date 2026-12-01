@@ -182,6 +182,8 @@ CREATE OR REPLACE PACKAGE BODY school_pkg AS
             v_cur_year     NUMBER := EXTRACT(YEAR  FROM SYSDATE);
             v_cur_month    NUMBER := EXTRACT(MONTH FROM SYSDATE);
             v_cur_semester VARCHAR2(8);
+            v_cur_rank     NUMBER;
+            v_cls_rank     NUMBER;
         BEGIN
             v_cur_semester :=
                 CASE
@@ -191,10 +193,32 @@ CREATE OR REPLACE PACKAGE BODY school_pkg AS
                     WHEN v_cur_month BETWEEN 9 AND 12 THEN 'Fall'
                 END;
 
-            IF NOT (v_semester = v_cur_semester AND v_year = v_cur_year) THEN
+            -- Rank terms chronologically within a year
+            v_cur_rank :=
+                CASE v_cur_semester
+                    WHEN 'Spring'   THEN 1
+                    WHEN 'Summer 1' THEN 2
+                    WHEN 'Summer 2' THEN 3
+                    WHEN 'Fall'     THEN 4
+                    WHEN 'Winter'   THEN 5
+                END;
+
+            v_cls_rank :=
+                CASE v_semester
+                    WHEN 'Spring'   THEN 1
+                    WHEN 'Summer 1' THEN 2
+                    WHEN 'Summer 2' THEN 3
+                    WHEN 'Fall'     THEN 4
+                    WHEN 'Winter'   THEN 5
+                END;
+            
+            -- Reject only PAST terms; allow current and future
+            IF (v_year < v_cur_year)
+               OR (v_year = v_cur_year AND v_cls_rank < v_cur_rank) THEN
                 RAISE_APPLICATION_ERROR(-20014,
                     'Cannot enroll into a class from a previous semester.');
             END IF;
+            
         END;
 
         -- Class must not already be full
