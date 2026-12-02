@@ -1,62 +1,57 @@
 CREATE OR REPLACE PACKAGE school_pkg AS
 
-    --Type used by the show_* functions below
+    -- Strongly-typed ref cursor used as the return type of every show_* function.
+    -- (SYS_REFCURSOR is the built-in equivalent; this alias just names it.)
     TYPE ref_cursor IS REF CURSOR;
 
-    -- Procedures to show every tuple for every table
-    -- Package spec declares the eight show_* procedures
-    -- All 8 Table Display Functions (task 2)
-    FUNCTION show_students RETURN ref_cursor;
+    -- ============================================================
+    -- Task 2: display every tuple of every table
+    -- Each function opens a cursor over "SELECT * FROM <table>" and
+    -- returns it, so the caller (Java) can read the rows generically.
+    -- ============================================================
+    FUNCTION show_students        RETURN ref_cursor;
+    FUNCTION show_courses         RETURN ref_cursor;
+    FUNCTION show_course_credit   RETURN ref_cursor;
+    FUNCTION show_classes         RETURN ref_cursor;
+    FUNCTION show_g_enrollments   RETURN ref_cursor;
+    FUNCTION show_score_grade     RETURN ref_cursor;
+    FUNCTION show_prerequisites   RETURN ref_cursor;
+    FUNCTION show_logs            RETURN ref_cursor;
 
-    --Return ref cursor of courses for display
-    FUNCTION show_courses RETURN ref_cursor;
+    -- Lists all tables owned by the current schema (USER_TABLES).
+    FUNCTION get_table_names      RETURN ref_cursor;
 
-    --Return ref cursor of course_credit for display
-    FUNCTION show_course_credit RETURN ref_cursor;
-
-    --Return ref cursor of classes for display
-    FUNCTION show_classes RETURN ref_cursor;
-
-    --Return ref cursor of g_enrollments for display
-    FUNCTION show_g_enrollments RETURN ref_cursor;
-
-    --Return ref cursor of score_grade for display
-    FUNCTION show_score_grade RETURN ref_cursor;
-
-    --Return ref cursor of prerequisites for display
-    FUNCTION show_prerequisites RETURN ref_cursor;
-
-    --Return ref cursor of logs for display
-    FUNCTION show_logs RETURN ref_cursor;
-
-    -- Show names of all tables
-    FUNCTION get_table_names RETURN ref_cursor;
-
-    -- Show all students in a class
-    FUNCTION show_class_students(
+    -- Task 3: list every student enrolled in a given class.
+    -- p_classid matches classes.classid (CHAR(5)); VARCHAR2 avoids %TYPE
+    -- on a '#'-free but still column-anchored parameter.
+    FUNCTION show_class_students (
         p_classid IN VARCHAR2
-    ) return ref_cursor;
+    ) RETURN ref_cursor;
 
-    -- Show all prerequisites of a class
+    -- Task 4: return every direct AND indirect prerequisite of a course.
+    -- The result is a cursor (OUT parameter) of (dept_code, course#) pairs.
     PROCEDURE get_all_prerequisites (
         p_dept_code IN  VARCHAR2,
         p_course    IN  NUMBER,
         p_result    OUT SYS_REFCURSOR
     );
 
-    -- Enroll a grad student in a class
+    -- Task 5: enroll a graduate student in a class.
+    -- Raises ORA-20011..-20018 on invalid input / rule violations.
     PROCEDURE enroll_graduate (
         p_B#      IN VARCHAR2,  -- students.B# is CHAR(9)
         p_classid IN VARCHAR2   -- classes.classid is CHAR(5)
     );
 
-    -- Drop a graduate student from a class
+    -- Task 6: drop a graduate student from a class in the current semester.
+    -- Raises ORA-20021..-20026 on invalid input / rule violations.
     PROCEDURE drop_graduate (
         p_B#      IN VARCHAR2,  -- students.B# is CHAR(9)
         p_classid IN VARCHAR2   -- classes.classid is CHAR(5)
     );
 
-    -- Delete a student and all of their enrollments
+    -- Task 7: delete a student; the BEFORE DELETE trigger on students
+    -- cascades to g_enrollments and writes a log row.
     PROCEDURE delete_student (
         p_B#      IN VARCHAR2   -- students.B# is CHAR(9)
     );
