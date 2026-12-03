@@ -1,7 +1,6 @@
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import oracle.jdbc.OracleTypes;
 
@@ -16,138 +15,110 @@ public class SchoolService {
     }
 
     // -----------------------------------------
-    // Private helpers
+    // Data-returning methods (for the Swing GUI)
     // -----------------------------------------
 
-    // Print any ResultSet, however many columns it has, with a header row.
-    // Returns true if at least one row was printed.
-    private static boolean printResultSet(ResultSet rs, String header)
-            throws SQLException {
-
-        ResultSetMetaData meta = rs.getMetaData();
-        int columnCount = meta.getColumnCount();
-        boolean foundRows = false;
-
-        if (header != null) System.out.println(header);
-
-        // column headers
-        for (int i = 1; i <= columnCount; i++) {
-            System.out.print(meta.getColumnName(i));
-            if (i < columnCount) System.out.print("\t");
-        }
-        System.out.println();
-
-        // rows
-        while (rs.next()) {
-            foundRows = true;
-            for (int i = 1; i <= columnCount; i++) {
-                System.out.print(rs.getString(i));
-                if (i < columnCount) System.out.print("\t");
-            }
-            System.out.println();
-        }
-
-        return foundRows;
+    public ResultSet getStudentsResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_students; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
     }
 
-    // Call a zero-argument function that returns a ref cursor, print it.
-    private void showAll(String functionName, String header)
-            throws SQLException {
+    public ResultSet getCoursesResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_courses; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
+    }
 
-        String query = "begin ? := school_pkg." + functionName + "; end;";
+    public ResultSet getCourseCreditResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_course_credit; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
+    }
 
-        try (CallableStatement cs = conn.prepareCall(query)) {
-            cs.registerOutParameter(1, OracleTypes.CURSOR);
-            cs.execute();
+    public ResultSet getClassesResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_classes; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
+    }
 
-            try (ResultSet rs = (ResultSet) cs.getObject(1)) {
-                boolean found = printResultSet(rs, header);
-                if (!found) System.out.println("No rows found.");
-            }
-        }
+    public ResultSet getGEnrollmentsResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_g_enrollments; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
+    }
+
+    public ResultSet getScoreGradeResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_score_grade; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
+    }
+
+    public ResultSet getPrerequisitesTableResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_prerequisites; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
+    }
+
+    public ResultSet getLogsResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.show_logs; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
+    }
+
+    public ResultSet getTableNamesResultSet() throws SQLException {
+        String query = "begin ? := school_pkg.get_table_names; end;";
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
     }
 
     // -----------------------------------------
-    // Public methods
+    // Parameterized data-returning methods
     // -----------------------------------------
 
-    public void showStudents() throws SQLException {
-        showAll("show_students", "\n--- STUDENTS ---");
-    }
-
-    public void showCourses() throws SQLException {
-        showAll("show_courses", "\n--- COURSES ---");
-    }
-
-    public void showCourseCredit() throws SQLException {
-        showAll("show_course_credit", "\n--- COURSE CREDIT ---");
-    }
-
-    public void showClasses() throws SQLException {
-        showAll("show_classes", "\n--- CLASSES ---");
-    }
-
-    public void showGEnrollments() throws SQLException {
-        showAll("show_g_enrollments", "\n--- G_ENROLLMENTS ---");
-    }
-
-    public void showScoreGrade() throws SQLException {
-        showAll("show_score_grade", "\n--- SCORE_GRADE ---");
-    }
-
-    public void showPrerequisites() throws SQLException {
-        showAll("show_prerequisites", "\n--- PREREQUISITES ---");
-    }
-
-    public void showLogs() throws SQLException {
-        showAll("show_logs", "\n--- LOGS ---");
-    }
-
-    public void showTableNames() throws SQLException {
-        showAll("get_table_names", "\n--- TABLES ---");
-    }
-
-    public void showStudentsInClass(String classId) throws SQLException {
-
+    public ResultSet getStudentsInClassResultSet(String classId) throws SQLException {
         String query = "begin ? := school_pkg.show_class_students(?); end;";
-
-        try (CallableStatement cs = conn.prepareCall(query)) {
-            cs.registerOutParameter(1, OracleTypes.CURSOR);
-            cs.setString(2, classId);
-            cs.execute();
-
-            try (ResultSet rs = (ResultSet) cs.getObject(1)) {
-                boolean found = printResultSet(
-                    rs, "\n--- STUDENTS IN CLASS " + classId + " ---");
-                if (!found) System.out.println("No students found.");
-            }
-        }
+        CallableStatement cs = conn.prepareCall(query);
+        cs.registerOutParameter(1, OracleTypes.CURSOR);
+        cs.setString(2, classId);
+        cs.execute();
+        return (ResultSet) cs.getObject(1);
     }
 
-    public void getCoursePrerequisites(String dept, int courseNum)
-            throws SQLException {
-
+    public ResultSet getPrerequisitesResultSet(String dept, int courseNum) throws SQLException {
         String query = "begin school_pkg.get_all_prerequisites(?, ?, ?); end;";
-
-        try (CallableStatement cs = conn.prepareCall(query)) {
-            cs.setString(1, dept);
-            cs.setInt(2, courseNum);
-            cs.registerOutParameter(3, OracleTypes.CURSOR);
-            cs.execute();
-
-            try (ResultSet rs = (ResultSet) cs.getObject(3)) {
-                boolean found = printResultSet(
-                    rs, "\n--- PREREQUISITES FOR " + dept + " " + courseNum + " ---");
-                if (!found) System.out.println("No prerequisites found.");
-            }
-        }
+        CallableStatement cs = conn.prepareCall(query);
+        cs.setString(1, dept);
+        cs.setInt(2, courseNum);
+        cs.registerOutParameter(3, OracleTypes.CURSOR);
+        cs.execute();
+        return (ResultSet) cs.getObject(3);
     }
 
-    public void enrollGraduate(String bNum, String classId)
-            throws SQLException {
+    // -----------------------------------------
+    // Void procedures (no rows returned)
+    // -----------------------------------------
 
+    public void enrollGraduate(String bNum, String classId) throws SQLException {
         String query = "begin school_pkg.enroll_graduate(?, ?); end;";
-
         try (CallableStatement cs = conn.prepareCall(query)) {
             cs.setString(1, bNum);
             cs.setString(2, classId);
@@ -155,11 +126,8 @@ public class SchoolService {
         }
     }
 
-    public void dropGraduate(String bNum, String classId)
-            throws SQLException {
-
+    public void dropGraduate(String bNum, String classId) throws SQLException {
         String query = "begin school_pkg.drop_graduate(?, ?); end;";
-
         try (CallableStatement cs = conn.prepareCall(query)) {
             cs.setString(1, bNum);
             cs.setString(2, classId);
@@ -168,20 +136,21 @@ public class SchoolService {
     }
 
     public void deleteStudent(String bNum) throws SQLException {
-
         String query = "begin school_pkg.delete_student(?); end;";
-
         try (CallableStatement cs = conn.prepareCall(query)) {
             cs.setString(1, bNum);
             cs.execute();
         }
     }
 
+    // -----------------------------------------
+    // Connection lifecycle
+    // -----------------------------------------
+
     public void close() throws SQLException {
         if (conn != null && !conn.isClosed()) {
             conn.close();
         }
-        
         System.out.println("Database connection closed.");
     }
 
